@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Octopus Energy: Billing Dispute Evidence</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <style>
+    :root {
+      --pink:      #FF1F5A;
+      --pink-pale: #FFF0F4;
+      --dark:      #1B1C4B;
+      --dark2:     #2D3080;
+      --light:     #F4F5FB;
+      --white:     #FFFFFF;
+      --green:     #3DD68C;
+      --green-dk:  #1D9E75;
+      --amber:     #F5A623;
+      --red:       #E24B4A;
+      --blue:      #378ADD;
+      --text:      #1B1C4B;
+      --muted:     #6B6CA0;
+      --border:    #E4E5F0;
+      --r:         16px;
+      --rp:        100px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--light);color:var(--text);line-height:1.6;}
+
+    /* NAV */
+    nav{background:var(--dark);padding:0 2rem;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;}
+    .nav-brand{color:#fff;font-weight:900;font-size:16px;letter-spacing:-.3px;}
+    .nav-brand em{color:var(--pink);font-style:normal;}
+    .nav-ref{color:rgba(255,255,255,.45);font-size:12px;}
+    .nav-links{display:flex;gap:1.25rem;align-items:center;}
+    .nav-links a{color:rgba(255,255,255,.6);text-decoration:none;font-size:12px;font-weight:500;}
+    .nav-links a:hover{color:#fff;}
+    .nav-pill{background:var(--pink);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:var(--rp);}
+
+    /* HERO */
+    .hero{background:var(--dark);padding:4rem 2rem 7rem;position:relative;}
+    .hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:70px;background:var(--light);clip-path:ellipse(58% 100% at 50% 100%);}
+    .hero-inner{display:grid;grid-template-columns:1.15fr 0.85fr;gap:3rem;max-width:1100px;margin:0 auto;align-items:start;}
+    .hero-left{text-align:center;}
+    .hero-ey{display:inline-block;background:rgba(255,31,90,.18);color:#FF8AAD;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:5px 14px;border-radius:var(--rp);margin-bottom:1.25rem;}
+    .hero h1{color:#fff;font-size:clamp(1.5rem,3.2vw,2.5rem);font-weight:900;line-height:1.1;letter-spacing:-1px;margin-bottom:.9rem;}
+    .hero h1 em{color:var(--pink);font-style:normal;}
+    .hero-sub{color:rgba(255,255,255,.55);font-size:.9rem;margin:0 auto 2rem;line-height:1.7;}
+    .stats-row{display:flex;flex-direction:column;gap:.5rem;align-items:center;position:relative;z-index:1;}
+    /* calc rows */
+    .calc-row{display:flex;gap:.4rem;justify-content:center;align-items:center;flex-wrap:wrap;}
+    .calc-row-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);text-align:center;margin-top:.2rem;}
+    .cc{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.13);border-radius:12px;padding:.7rem .9rem;min-width:100px;text-align:center;}
+    .cc.hi-pink{background:rgba(255,31,90,.18);border-color:rgba(255,31,90,.35);}
+    .cc.hi-green{background:rgba(61,214,140,.15);border-color:rgba(61,214,140,.3);}
+    .cc .v{font-size:1.45rem;font-weight:900;letter-spacing:-.5px;color:#fff;}
+    .cc .v.pk{color:var(--pink);}
+    .cc .v.gn{color:var(--green);}
+    .cc .l{font-size:9px;color:rgba(255,255,255,.5);margin-top:2px;font-weight:500;line-height:1.4;}
+    .calc-op{color:rgba(255,255,255,.35);font-size:1.4rem;font-weight:700;padding:0 .1rem;line-height:1;}
+    .calc-divider{width:100%;height:1px;background:rgba(255,255,255,.1);margin:.15rem 0;}
+    /* HERO TIMELINE (right column) */
+    .hero-right{padding-top:.5rem;}
+    .hero-right h3{color:rgba(255,255,255,.45);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin-bottom:1.5rem;}
+    .hvtl{position:relative;padding-left:1.6rem;}
+    .hvtl::before{content:'';position:absolute;left:7px;top:4px;bottom:4px;width:2px;background:rgba(255,255,255,.12);border-radius:1px;}
+    .hvtl-item{position:relative;margin-bottom:1.6rem;}
+    .hvtl-item:last-child{margin-bottom:0;}
+    .hvtl-dot{position:absolute;left:-1.6rem;top:3px;width:16px;height:16px;border-radius:50%;border:3px solid var(--dark);box-shadow:0 0 0 1px rgba(255,255,255,.15);}
+    .hvtl-dot.ok{background:var(--green);}
+    .hvtl-dot.warn{background:var(--amber);}
+    .hvtl-dot.bad{background:var(--pink);}
+    .hvtl-date{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.2rem;}
+    .hvtl-date.ok{color:var(--green);}
+    .hvtl-date.warn{color:var(--amber);}
+    .hvtl-date.bad{color:var(--pink);}
+    .hvtl-title{color:#fff;font-size:.82rem;font-weight:700;line-height:1.35;margin-bottom:.2rem;}
+    .hvtl-body{color:rgba(255,255,255,.42);font-size:.74rem;line-height:1.6;}
+
+    /* VERTICAL TIMELINE */
+    .vtl-section{background:var(--dark2);padding:4rem 1.5rem;}
+    .vtl-hd{text-align:center;margin-bottom:3rem;}
+    .vtl-hd h2{color:#fff;font-size:clamp(1.2rem,2.5vw,1.6rem);font-weight:900;letter-spacing:-.4px;}
+    .vtl-hd p{color:rgba(255,255,255,.45);font-size:.85rem;margin-top:.35rem;}
+    .vtl{position:relative;max-width:760px;margin:0 auto;}
+    .vtl::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,255,255,.12);transform:translateX(-50%);border-radius:1px;}
+    .vtl-item{display:flex;align-items:flex-start;margin-bottom:2.75rem;position:relative;}
+    .vtl-item:last-child{margin-bottom:0;}
+    /* LEFT items: content left, dot centre, spacer right */
+    .vtl-item.vl .vtl-content{flex:1;text-align:right;padding-right:2rem;}
+    .vtl-item.vl .vtl-node{order:2;}
+    .vtl-item.vl .vtl-space{order:3;flex:1;}
+    /* RIGHT items: spacer left, dot centre, content right */
+    .vtl-item.vr .vtl-space{flex:1;}
+    .vtl-item.vr .vtl-node{order:2;}
+    .vtl-item.vr .vtl-content{order:3;flex:1;text-align:left;padding-left:2rem;}
+    /* dot node */
+    .vtl-node{display:flex;align-items:flex-start;justify-content:center;padding-top:2px;z-index:2;}
+    .vtl-dot{width:18px;height:18px;border-radius:50%;border:3px solid var(--dark2);flex-shrink:0;box-shadow:0 0 0 2px rgba(255,255,255,.15);}
+    .vtl-dot.ok{background:var(--green);}
+    .vtl-dot.warn{background:var(--amber);}
+    .vtl-dot.bad{background:var(--pink);}
+    /* content card */
+    .vtl-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:1rem 1.1rem;}
+    .vtl-date{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.3rem;}
+    .vtl-date.ok{color:var(--green);}
+    .vtl-date.warn{color:var(--amber);}
+    .vtl-date.bad{color:var(--pink);}
+    .vtl-title{color:#fff;font-size:.9rem;font-weight:800;line-height:1.3;margin-bottom:.35rem;}
+    .vtl-body{color:rgba(255,255,255,.5);font-size:.79rem;line-height:1.65;}
+
+    /* PAGE SECTIONS */
+    .ps{max-width:1100px;margin:0 auto;padding:3.5rem 1.5rem;}
+    .ps-alt{background:var(--white);}
+    .sh{margin-bottom:1.75rem;}
+    .ey{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--pink);margin-bottom:.35rem;}
+    .sh h2{font-size:clamp(1.3rem,2.8vw,1.85rem);font-weight:800;color:var(--text);letter-spacing:-.4px;line-height:1.15;}
+    .sh p{color:var(--muted);margin-top:.45rem;font-size:.9rem;max-width:640px;line-height:1.65;}
+
+    /* CARDS */
+    .card{background:#fff;border-radius:var(--r);border:1px solid var(--border);padding:1.5rem;}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+    .chart-wrap{position:relative;width:100%;}
+
+    /* METRIC TILES */
+    .metric-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:.85rem;margin-bottom:1.75rem;}
+    .mt{background:var(--light);border-radius:12px;padding:.9rem 1.1rem;}
+    .mt .mv{font-size:1.7rem;font-weight:900;letter-spacing:-.5px;}
+    .mt .ml{font-size:11px;color:var(--muted);margin-top:2px;font-weight:500;line-height:1.4;}
+    .mt .mv.pk{color:var(--pink);}
+    .mt .mv.gn{color:var(--green-dk);}
+    .mt .mv.am{color:var(--amber);}
+    .mt .mv.bl{color:var(--blue);}
+
+    /* INFO BTN */
+    .info-btn{display:inline-flex;align-items:center;gap:5px;background:transparent;border:1.5px solid var(--pink);color:var(--pink);font-size:13px;font-weight:700;padding:5px 13px;border-radius:var(--rp);cursor:pointer;transition:all .18s;margin-top:.8rem;font-family:inherit;}
+    .info-btn:hover{background:var(--pink);color:#fff;}
+
+    /* MODAL */
+    .mo{display:none;position:fixed;inset:0;background:rgba(27,28,75,.75);z-index:800;align-items:center;justify-content:center;padding:1rem;}
+    .mo.open{display:flex;}
+    .mbox{background:#fff;border-radius:20px;max-width:540px;width:100%;padding:2rem;position:relative;max-height:90vh;overflow-y:auto;animation:mIn .2s ease;}
+    @keyframes mIn{from{opacity:0;transform:scale(.96) translateY(8px);}to{opacity:1;transform:none;}}
+    .mcl{position:absolute;top:1rem;right:1rem;width:30px;height:30px;border-radius:50%;border:none;background:var(--light);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);font-family:inherit;}
+    .mtag{display:inline-block;background:var(--pink-pale);color:var(--pink);font-size:11px;font-weight:700;padding:3px 10px;border-radius:var(--rp);margin-bottom:.6rem;text-transform:uppercase;letter-spacing:.08em;}
+    .mbox h3{font-size:1.3rem;font-weight:900;color:var(--text);margin-bottom:.7rem;letter-spacing:-.3px;line-height:1.2;}
+    .mbox p{font-size:.87rem;color:var(--muted);line-height:1.72;margin-bottom:.7rem;}
+    .mhl{background:var(--pink-pale);border-left:3px solid var(--pink);padding:.7rem 1rem;border-radius:0 8px 8px 0;margin:.8rem 0;font-size:.87rem;line-height:1.65;color:var(--text);}
+    .mhl strong{color:var(--dark);}
+    .mtbl{width:100%;border-collapse:collapse;font-size:.85rem;margin:.8rem 0;}
+    .mtbl th{text-align:left;color:var(--muted);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.05em;padding:4px 0;border-bottom:1px solid var(--border);}
+    .mtbl td{padding:7px 0;border-bottom:1px solid var(--border);color:var(--text);}
+    .mtbl td.bad{color:var(--red);font-weight:700;}
+    .mtbl td.ok{color:var(--green-dk);font-weight:700;}
+    .mtbl td.ho{color:var(--pink);font-weight:700;}
+
+    /* LEGEND */
+    .legend{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:.7rem;}
+    .li{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);font-weight:500;}
+    .ls{width:12px;height:12px;border-radius:2px;flex-shrink:0;}
+    .ll{width:20px;height:2.5px;flex-shrink:0;border-radius:1px;}
+    .ld{width:20px;height:2px;flex-shrink:0;background:repeating-linear-gradient(to right,currentColor 0,currentColor 4px,transparent 4px,transparent 7px);}
+
+    /* TOGGLE */
+    .trow{display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap;}
+    .tb{padding:5px 13px;border-radius:var(--rp);border:1.5px solid var(--border);background:#fff;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .18s;}
+    .tb.on{background:var(--dark);color:#fff;border-color:var(--dark);}
+
+    /* DONUT PAIR */
+    .dpair{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start;}
+    .dwrap{text-align:center;}
+    .dtitle{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.06em;}
+
+    /* HEATMAP */
+    .hmap-outer{overflow-x:auto;padding-bottom:.5rem;}
+    .hmap{display:grid;gap:2px;}
+    .hmap-cell{border-radius:3px;height:14px;}
+    .hmap-rl{font-size:9px;color:var(--muted);display:flex;align-items:center;justify-content:flex-end;padding-right:5px;white-space:nowrap;}
+    .hmap-cl{font-size:10px;font-weight:600;color:var(--muted);text-align:center;padding-bottom:2px;}
+    .hmap-leg{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11px;color:var(--muted);}
+    .hmap-leg-bar{width:160px;height:8px;border-radius:4px;background:linear-gradient(to right,#E6F1FB,#EAF3DE,#FAEEDA,#F7C1C1,#A32D2D);}
+
+    /* OVERCHARGE CALLOUT */
+    .oc-strip{background:var(--dark);border-radius:var(--r);padding:1.75rem;display:flex;flex-wrap:wrap;gap:1.25rem;align-items:center;justify-content:space-between;margin-top:2rem;}
+    .oc-strip h3{color:#fff;font-size:1.1rem;font-weight:800;margin-bottom:.3rem;}
+    .oc-strip p{color:rgba(255,255,255,.58);font-size:.85rem;max-width:480px;}
+    .oc-btns{display:flex;gap:.65rem;flex-wrap:wrap;}
+    .oc-btn{background:transparent;border:1.5px solid rgba(255,255,255,.28);color:rgba(255,255,255,.82);font-size:12px;font-weight:700;padding:7px 14px;border-radius:var(--rp);cursor:pointer;font-family:inherit;transition:all .18s;white-space:nowrap;}
+    .oc-btn:hover{background:var(--pink);border-color:var(--pink);color:#fff;}
+
+    /* OVERCHARGE BAND */
+    .oc-band{background:#FFF5F8;border:1px solid rgba(255,31,90,.2);border-radius:12px;padding:1rem 1.25rem;display:flex;align-items:center;gap:1rem;margin-top:1.5rem;flex-wrap:wrap;}
+    .oc-band .ob{font-size:1.5rem;font-weight:900;color:var(--pink);letter-spacing:-.5px;}
+    .oc-band .ot{font-size:.85rem;color:var(--muted);}
+    .ok-band{background:#F0FDF6;border:1px solid rgba(61,214,140,.25);border-radius:12px;padding:1rem 1.25rem;display:flex;align-items:center;gap:1rem;margin-top:1rem;flex-wrap:wrap;}
+    .ok-band .ob{font-size:1.5rem;font-weight:900;color:var(--green-dk);letter-spacing:-.5px;}
+    .ok-band .ot{font-size:.85rem;color:var(--muted);}
+
+    /* DATA COVERAGE WARNING */
+    .data-warn{background:#FFFBEB;border:1px solid rgba(245,166,35,.35);border-radius:10px;padding:.85rem 1.1rem;font-size:.82rem;color:#854F0B;margin-top:1rem;line-height:1.6;}
+    .data-warn strong{color:#633806;}
+
+    footer{background:var(--dark);color:rgba(255,255,255,.4);text-align:center;padding:2rem;font-size:11px;line-height:1.7;}
+    footer strong{color:rgba(255,255,255,.75);}
+
+    @media(max-width:720px){
+      .two-col,.dpair{grid-template-columns:1fr;}
+      .nav-links{display:none;}
+      .hero-inner{grid-template-columns:1fr;}
+      .hero-right{border-top:1px solid rgba(255,255,255,.1);padding-top:2rem;margin-top:.5rem;}
+      /* standalone vtl mobile */
+      .vtl::before{left:9px;transform:none;}
+      .vtl-item.vl,.vtl-item.vr{flex-direction:row !important;}
+      .vtl-item.vl .vtl-content,.vtl-item.vr .vtl-content{text-align:left !important;padding-left:1rem !important;padding-right:0 !important;flex:1;order:3 !important;}
+      .vtl-item.vl .vtl-node,.vtl-item.vr .vtl-node{order:1 !important;}
+      .vtl-space{display:none !important;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div>
+    <div class="nav-brand">Octopus Energy · <em>Billing Dispute Evidence</em></div>
+    <div class="nav-ref" style="margin-top:1px;">Complaint ref 2096731</div>
+  </div>
+  <div class="nav-links">
+    <a href="#gap">The back-bill</a>
+    <a href="#yoy">Year on year</a>
+    <a href="#peak">Rate split</a>
+    <a href="#heatmap">Usage pattern</a>
+    <span class="nav-pill">⚠ Dispute Ongoing</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+ <div class="hero-inner">
+
+  <!-- LEFT: headline + numbers -->
+  <div class="hero-left">
+<div class="hero-ey">Intelligent Octopus Go · Complaint ref 2096731</div>
+    <h1>Smart Meter Failure:<br><em>Octopus Billing Dispute</em></h1>
+    <p class="hero-sub">The meter lost signal in October 2025 when O2 shut down its 3G network. Octopus stopped billing and never raised an alarm. Seven months later, they are proposing a £2,557 back-bill at the flat Flexible rate. The correct Intelligent Go charge is £1,224. This dashboard sets out the evidence.</p>
+
+    <div class="stats-row">
+      <div class="calc-row-label">flat-rate billing risk vs correct Intelligent Go charge</div>
+      <div class="calc-row">
+        <div class="cc hi-pink">
+          <div class="v pk">£2,557</div>
+          <div class="l">Flat-rate back-bill<br>(worst case)</div>
+        </div>
+        <span class="calc-op">−</span>
+        <div class="cc">
+          <div class="v gn">£1,224</div>
+          <div class="l">Correct IOG bill<br>GivEnergy-verified</div>
+        </div>
+        <span class="calc-op">=</span>
+        <div class="cc hi-pink">
+          <div class="v pk">£1,333</div>
+          <div class="l">Import overcharge<br>at stake</div>
+        </div>
+      </div>
+      <div class="calc-divider"></div>
+      <div class="calc-row-label">total claim breakdown</div>
+      <div class="calc-row">
+        <div class="cc">
+          <div class="v pk">£1,333</div>
+          <div class="l">Import<br>overcharge</div>
+        </div>
+        <span class="calc-op">+</span>
+        <div class="cc">
+          <div class="v pk">£149</div>
+          <div class="l">Export<br>underpayment</div>
+        </div>
+        <span class="calc-op">+</span>
+        <div class="cc">
+          <div class="v pk">£80</div>
+          <div class="l">GSOP<br>compensation</div>
+        </div>
+        <span class="calc-op">=</span>
+        <div class="cc hi-green">
+          <div class="v gn">£1,562</div>
+          <div class="l">Total claim<br>ref 2096731</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: timeline -->
+  <div class="hero-right">
+    <h3>Chronology of events</h3>
+    <div class="hvtl">
+
+      <div class="hvtl-item">
+        <div class="hvtl-dot ok"></div>
+        <div class="hvtl-date ok">April 2024</div>
+        <div class="hvtl-title">Smart meter installed. Intelligent Go billing active.</div>
+        <div class="hvtl-body">Half-hourly data transmitting correctly. Off-peak overnight rate (6.667p/kWh, 23:30–05:30) applied as contracted.</div>
+      </div>
+
+      <div class="hvtl-item">
+        <div class="hvtl-dot warn"></div>
+        <div class="hvtl-date warn">8 January 2025</div>
+        <div class="hvtl-title">Intermittent data loss reported to Octopus.</div>
+        <div class="hvtl-body">Flagged in writing nine months before O2's planned 3G shutdown. Agent advises "monitor for 20 days." No follow-up. No replacement arranged.</div>
+      </div>
+
+      <div class="hvtl-item">
+        <div class="hvtl-dot bad"></div>
+        <div class="hvtl-date bad">October 2025</div>
+        <div class="hvtl-title">O2 3G shutdown severs WAN signal. Meter goes dark.</div>
+        <div class="hvtl-body">Data coverage collapses: 87% → 37% → 16% → 0% (February 2026). Octopus stops billing entirely. No alert raised.</div>
+      </div>
+
+      <div class="hvtl-item">
+        <div class="hvtl-dot warn"></div>
+        <div class="hvtl-date warn">January 2026</div>
+        <div class="hvtl-title">Billing gap discovered. Formal notification to Octopus.</div>
+        <div class="hvtl-body">Engineer visit confirms two faults: WAN signal failure and a pre-existing configuration error: the meter was never set up to record on/off-peak registers separately.</div>
+      </div>
+
+      <div class="hvtl-item">
+        <div class="hvtl-dot bad"></div>
+        <div class="hvtl-date bad">April 2026</div>
+        <div class="hvtl-title">Octopus proposes flat-rate back-bill. Formal dispute raised.</div>
+        <div class="hvtl-body">Octopus declines GivEnergy inverter data and proposes £2,557 at the Flexible rate. Correct IOG bill: £1,224. GSOP 5-day window expires. Dispute formally raised.</div>
+      </div>
+
+    </div>
+  </div>
+
+ </div>
+</div>
+
+<!-- ═══ SECTION: GAP PERIOD — THE INK-VISIBLE METER ═══ -->
+<div id="gap">
+<div class="ps">
+  <div class="sh">
+    <div class="ey">Chart A · Gap period billing: Oct 2025 to Apr 2026</div>
+    <h2>Seven months of unbilled consumption, and what's at stake if Octopus apply the flat rate</h2>
+    <p>When the meter went dark, Octopus stopped receiving data and stopped issuing bills, and nobody at Octopus noticed for seven months. When the gap came to light in January 2026, the question became: how will they bill the missing period? If Octopus apply the flat Flexible rate to all 9,537 kWh, the back-bill is £2,557. The correct Intelligent Go bill, accounting for 70.3% overnight off-peak usage, is £1,224. The bars below show that gap, month by month.</p>
+  </div>
+
+  <div class="metric-row">
+    <div class="mt"><div class="mv pk">£2,557</div><div class="ml">Flat-rate back-bill<br>(worst case)</div></div>
+    <div class="mt"><div class="mv gn">£1,224</div><div class="ml">Correct Intelligent Go bill<br>(GivEnergy-verified)</div></div>
+    <div class="mt"><div class="mv pk">£1,333</div><div class="ml">Difference at stake<br>if flat rate is applied</div></div>
+    <div class="mt"><div class="mv">9,537 kWh</div><div class="ml">Total gap-period<br>import (GivEnergy)</div></div>
+    <div class="mt"><div class="mv am">6,706 kWh</div><div class="ml">Off-peak share<br>(70.3% of total)</div></div>
+    <div class="mt"><div class="mv bl">6.667p</div><div class="ml">Off-peak rate:<br>what Octopus should charge</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:1.5rem;">
+    <div class="legend">
+      <span class="li"><span class="ls" style="background:#FF1F5A;"></span>Flat-rate billing (worst case)</span>
+      <span class="li"><span class="ls" style="background:#3DD68C;"></span>Correct Intelligent Go bill</span>
+    </div>
+    <div class="chart-wrap" style="height:300px;">
+      <canvas id="chartA" role="img" aria-label="Grouped bar chart showing monthly Octopus flat-rate back-bill versus the correct Intelligent Go bill for October 2025 to April 2026. The gap represents the overcharge, ranging from £131 in April to £236 in December.">Gap period data: Oct £270 vs £112; Nov £346 vs £159; Dec £501 vs £265; Jan £531 vs £314; Feb £375 vs £173; Mar £326 vs £123; Apr £209 vs £77.</canvas>
+    </div>
+    <div class="oc-band">
+      <div class="ob">£1,333.37</div>
+      <div class="ot">at stake if Octopus apply the flat Flexible rate: 6,706 kWh of cheap overnight electricity priced as if it were expensive daytime power.</div>
+    </div>
+    <button class="info-btn" onclick="openModal('m-tariff')">ⓘ How Intelligent Octopus Go billing works</button>
+  </div>
+
+  <div class="sh" style="margin-top:3rem;">
+    <div class="ey">Chart B · Monthly billing breakdown</div>
+    <h2>What each month's bill should look like, stacked against Octopus's flat-rate proposal</h2>
+    <p>The green bars show the correct off-peak cost (6.667p/kWh overnight), the amber bars show the correct on-peak cost (Flexible rate, daytime only). The pink line is Octopus's proposed flat-rate charge for the same month, always above the correct stack, because it prices overnight electricity as if it were daytime.</p>
+  </div>
+
+  <div class="card">
+    <div class="legend">
+      <span class="li"><span class="ls" style="background:#3DD68C;"></span>Off-peak kWh @ 6.667p (correct)</span>
+      <span class="li"><span class="ls" style="background:#F5A623;"></span>On-peak kWh @ Flexible rate (correct)</span>
+      <span class="li"><span class="ll" style="background:#FF1F5A;"></span>Flat-rate billing (worst case)</span>
+    </div>
+    <div class="chart-wrap" style="height:300px;">
+      <canvas id="chartB" role="img" aria-label="Stacked bar chart showing the correct off-peak and on-peak costs making up the correct IOG bill each month, with the Octopus flat back-bill shown as an overlaid line well above the stack.">Correct IOG split by month: off-peak cost dominates every month due to 70%+ overnight charging pattern.</canvas>
+    </div>
+    <button class="info-btn" onclick="openModal('m-signal')">ⓘ Why the meter went dark, and why Octopus should have prevented it</button>
+  </div>
+
+  <!-- Popout strip -->
+  <div class="oc-strip">
+    <div class="oc-text">
+      <h3>Five reasons Octopus's back-bill is wrong</h3>
+      <p>This isn't just a data gap. It involves a pre-existing meter configuration fault, a network failure Octopus was warned about nine months before it happened, timestamp corruption that renders their own gap-period data unreliable, and a licence condition breach they have yet to acknowledge.</p>
+    </div>
+    <div class="oc-btns">
+      <button class="oc-btn" onclick="openModal('m-tariff')">The IOG tariff</button>
+      <button class="oc-btn" onclick="openModal('m-signal')">The signal failure</button>
+      <button class="oc-btn" onclick="openModal('m-config')">Meter config fault</button>
+      <button class="oc-btn" onclick="openModal('m-corrupt')">Timestamp corruption</button>
+      <button class="oc-btn" onclick="openModal('m-export')">Export underpayment</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══ SECTION: CUMULATIVE — THE OCTO-GRIP ═══ -->
+<div class="ps-alt">
+<div class="ps">
+  <div class="sh">
+    <div class="ey">Chart C · Cumulative billing gap: Oct 2025 to Apr 2026</div>
+    <h2>The billing gap accumulated month by month, reaching £1,333 by April</h2>
+    <p>The running total of the billing gap, month by month. December and January are the worst months: peak winter consumption combined with heavy overnight EV and battery charging produced the largest single-month overcharges. February's bar is estimated by GivEnergy data; the Octopus meter recorded zero readings that month.</p>
+  </div>
+  <div class="card">
+    <div class="legend">
+      <span class="li"><span class="ll" style="background:#FF1F5A;"></span>Cumulative Octopus back-bill</span>
+      <span class="li"><span class="ll" style="background:#3DD68C;"></span>Cumulative correct IOG bill</span>
+      <span class="li"><span class="ls" style="background:#FF1F5A;opacity:.25;"></span>Overcharge gap</span>
+    </div>
+    <div class="chart-wrap" style="height:280px;">
+      <canvas id="chartC" role="img" aria-label="Line chart showing cumulative Octopus back-billing and cumulative correct IOG billing from October 2025 to April 2026. The gap grows to £1,333 by April.">Cumulative Octopus back-bill reaches £2,557; correct IOG cumulative reaches £1,224.</canvas>
+    </div>
+    <div class="data-warn">
+      <strong>February 2026: complete blackout.</strong> The Octopus meter recorded zero data this month, not a single half-hourly reading. The GivEnergy inverter continued logging normally throughout: 1,353 kWh imported (957 kWh off-peak, 396 kWh on-peak). Octopus's proposed charge for February is £375 at the flat rate; the correct Intelligent Go bill is £173. This month alone accounts for £202 of the overcharge, billed entirely on estimated consumption using the most expensive rate.
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══ SECTION: YoY ═══ -->
+<div id="yoy">
+<div class="ps">
+  <div class="sh">
+    <div class="ey">Chart D · Year on year · October – April winter season</div>
+    <h2>The same winter, billed correctly versus at the flat rate: a £1,333 swing between identical consumption</h2>
+    <p>The 2024–25 winter (blue) shows Intelligent Go billing working exactly as intended. The 2025–26 winter shows both what a flat-rate bill would look like (pink) and what the correct IOG bill should be (green dashed). The two "correct" lines are almost identical; the consumption pattern barely changed year on year. Only the meter went dark.</p>
+  </div>
+  <div class="card">
+    <div class="trow">
+      <button class="tb on" onclick="setYoY('bills',this)">All lines</button>
+      <button class="tb" onclick="setYoY('compare',this)">Flat-rate risk vs correct only</button>
+    </div>
+    <div class="legend">
+      <span class="li"><span class="ll" style="background:#378ADD;"></span>2024–25 correct IOG (meter working)</span>
+      <span class="li"><span class="ll" style="background:#FF1F5A;"></span>2025–26 flat-rate billing risk</span>
+      <span class="li"><span class="ld" style="color:#3DD68C;"></span>2025–26 correct IOG (what it should be)</span>
+    </div>
+    <div class="chart-wrap" style="height:300px;">
+      <canvas id="chartD" role="img" aria-label="Multi-line chart comparing October to April billing for 2024-25 and 2025-26 seasons. The 2024-25 and 2025-26 correct IOG lines are nearly identical; the 2025-26 Octopus flat-rate back-bill is dramatically higher.">Winter season comparison: 2024-25 total correct £1,214; 2025-26 correct would be £1,224; 2025-26 Octopus back-bill is £2,557.</canvas>
+    </div>
+    <div class="two-col" style="margin-top:1rem;">
+      <div class="ok-band">
+        <div class="ob">£1,214</div>
+        <div class="ot">Total winter 2024–25 (correct IOG billing, meter working)</div>
+      </div>
+      <div class="oc-band">
+        <div class="ob">£2,557</div>
+        <div class="ot">Winter 2025–26 at flat rate (worst-case risk, meter dark)</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══ SECTION: PEAK SPLIT — SUCKER-PUNCHED ═══ -->
+<div class="ps-alt" id="peak">
+<div class="ps">
+  <div class="sh">
+    <div class="ey">Chart E · Rate applied vs rate that should apply</div>
+    <h2>Octopus treated all 9,537 kWh as daytime electricity. 70.3% of it was overnight.</h2>
+    <p>The left donut shows Octopus's billing assumption: 100% at the Flexible (daytime) rate for every unit across the entire gap period. The right donut shows the actual usage split, verified by GivEnergy inverter data. A household with an EV and battery charges predominantly overnight, which is precisely why Intelligent Octopus Go exists. Applying a flat daytime rate to this household's consumption pattern is not a reasonable estimate: it is the worst possible one.</p>
+  </div>
+  <div class="trow">
+    <button class="tb on" onclick="setPeakPeriod('gap',this)">Gap period (GivEnergy verified)</button>
+    <button class="tb" onclick="setPeakPeriod('annual',this)">Full working period (Jul 2024–Sep 2025)</button>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="dtitle">How Octopus propose to bill it</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:.75rem;">flat Flexible rate, no overnight discount whatsoever</div>
+      <div class="chart-wrap" style="height:210px;">
+        <canvas id="chartE1" role="img" aria-label="Donut chart showing Octopus applied 100% flat rate to all consumption during the gap period, with no time-of-use split.">Octopus proposed billing: 100% flat rate, 0% off-peak rate applied.</canvas>
+      </div>
+      <div class="legend" style="margin-top:.75rem;justify-content:center;">
+        <span class="li"><span class="ls" style="background:#FF1F5A;"></span>Flat rate (all kWh treated as daytime)</span>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin-top:.75rem;line-height:1.6;">Octopus applied the Flexible tariff rate (26.3–27.7p/kWh) to every unit of the back-bill: overnight, daytime, and everything in between. No time-of-use split was calculated, despite this being an IOG account.</p>
+    </div>
+    <div class="card">
+      <div class="dtitle">What the split actually is</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:.75rem;">verified by GivEnergy inverter · 5-minute resolution · independent of DCC network</div>
+      <div class="chart-wrap" style="height:210px;">
+        <canvas id="chartE2" role="img" aria-label="Donut chart showing the actual usage split: 70.3% off-peak overnight and 29.7% on-peak daytime, verified by GivEnergy inverter data.">Actual split for gap period: 70.3% off-peak (23:30–05:30), 29.7% on-peak (daytime).</canvas>
+      </div>
+      <div class="legend" style="margin-top:.75rem;justify-content:center;">
+        <span class="li"><span class="ls" style="background:#3DD68C;"></span>Off-peak @ 6.667p (23:30–05:30)</span>
+        <span class="li"><span class="ls" style="background:#F5A623;"></span>On-peak @ Flexible rate</span>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin-top:.75rem;line-height:1.6;">70.3% of all import falls in the overnight off-peak window: EV charging and battery top-up. Verified across 15 months of working meter data (Jul 2024–Sep 2025) and corroborated by GivEnergy inverter logs throughout the gap period.</p>
+    </div>
+  </div>
+  <button class="info-btn" onclick="openModal('m-config')">ⓘ The meter configuration fault Octopus haven't addressed</button>
+</div>
+</div>
+
+<!-- ═══ SECTION: HEATMAP ═══ -->
+<div id="heatmap">
+<div class="ps">
+  <div class="sh">
+    <div class="ey">Chart F · Usage heatmap: GivEnergy half-hourly data</div>
+    <h2>The overnight charging pattern is unmistakeable, and Octopus billed every unit at the peak rate</h2>
+    <p>Each row is an hour of the day; each column a day of the week. Colour shows average import kWh per 30-minute slot; dark red means heavy importing. The concentrated overnight band (midnight–05:30) is the EV and battery charging at the cheap Intelligent Go rate. During the gap period, Octopus proposed billing all of it at the expensive daytime rate. Switch between the winter season (Oct–Apr) and the full working year to compare the pattern.</p>
+  </div>
+  <div class="card">
+    <div class="trow">
+      <button class="tb on" onclick="setHeatmap('winter',this)">Oct – Apr (winter season)</button>
+      <button class="tb" onclick="setHeatmap('annual',this)">Full working year</button>
+    </div>
+    <div class="hmap-outer">
+      <div id="hmap-container"></div>
+    </div>
+    <div class="hmap-leg">
+      <span>Low import</span>
+      <div class="hmap-leg-bar"></div>
+      <span>High import</span>
+    </div>
+    <p style="font-size:11px;color:var(--muted);margin-top:.75rem;line-height:1.65;">The hottest cells are in the 00:00–05:00 band; this is the cheap overnight rate window on Intelligent Octopus Go (23:30–05:30). Octopus's proposed back-bill charges every one of these units at the same rate as peak afternoon electricity. Profile 1 billing, designed for a typical 2,700 kWh/year home, is spectacularly wrong for a 25,000 kWh/year household with an EV and home battery.</p>
+    <button class="info-btn" onclick="openModal('m-corrupt')">ⓘ Why Octopus's own gap-period data can't be trusted for time-of-use billing</button>
+  </div>
+</div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p><strong>Octopus Energy: Billing Dispute Evidence Dashboard</strong> · Complaint ref 2096731</p>
+  <p>Sources: GivEnergy inverter CH2414G266 (5-min resolution) · Octopus API half-hourly data · Flexible rate history via AgileBuddy</p>
+  <p style="margin-top:.3rem;">Off-peak rate: 6.667p/kWh (23:30–05:30) · On-peak: 24.5–28.09p/kWh (actual published rates per month) · Export: 15p/kWh to Feb 2026, 12p/kWh from Mar 2026</p>
+  
+</footer>
+
+<!-- ═══ MODALS ═══ -->
+
+<div class="mo" id="m-tariff">
+  <div class="mbox">
+    <button class="mcl" onclick="closeModal('m-tariff')">✕</button>
+    <div class="mtag">The IOG Tariff</div>
+    <h3>Intelligent Octopus Go: why a flat rate is the worst possible estimate</h3>
+    <p>Intelligent Octopus Go (IOG) is a time-of-use tariff with two rates: a cheap off-peak rate for electricity used between 23:30 and 05:30, and a standard Flexible rate for everything else. It is designed specifically for households with EVs and home batteries that shift heavy consumption to the overnight window. That is exactly this household.</p>
+    <div class="mhl"><strong>Off-peak (23:30–05:30): 6.667p/kWh</strong><br>On-peak (all other hours): 24.5–28.09p/kWh depending on the month, the published Flexible tariff rate. The off-peak saving is approximately 20p per kWh.</div>
+    <p>Across the verified working period (Jul 2024–Sep 2025), 73.3% of all import fell in the overnight window. The gap-period figure, verified by GivEnergy, is 70.3%. Applying a flat daytime rate to a household where 70%+ of consumption is overnight is not a neutral approximation; it is a systematic overcharge of approximately 20p on every one of those off-peak units.</p>
+    <p>Ofgem's licence conditions require suppliers to bill on the tariff to which a customer is subscribed. Where a fault prevents accurate time-of-use metering, the remedy is not to apply the most expensive available rate; it is to use the best available evidence of actual usage patterns, including third-party inverter data.</p>
+    <table class="mtbl">
+      <tr><th>Component</th><th>Value</th></tr>
+      <tr><td>Off-peak rate</td><td class="ok">6.667p/kWh</td></tr>
+      <tr><td>On-peak rate (Oct–Dec 2025)</td><td>26.3p/kWh</td></tr>
+      <tr><td>On-peak rate (Jan–Mar 2026)</td><td>27.7p/kWh</td></tr>
+      <tr><td>On-peak rate (Apr 2026)</td><td>24.7p/kWh</td></tr>
+      <tr><td>Flat Flexible rate proposed by Octopus</td><td class="bad">All kWh at on-peak rate</td></tr>
+      <tr><td>Off-peak saving vs Flexible</td><td class="ok">~20p/kWh</td></tr>
+      <tr><td>Off-peak kWh in gap period (GivEnergy)</td><td>6,706 kWh</td></tr>
+      <tr><td>Resulting overcharge</td><td class="bad">£1,333.37</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="mo" id="m-signal">
+  <div class="mbox">
+    <button class="mcl" onclick="closeModal('m-signal')">✕</button>
+    <div class="mtag">The Signal Failure</div>
+    <h3>The Ink-visible Meter: a known shutdown, a foreseeable failure, and a missing repair</h3>
+    <p>The smart meter uses a Toshiba SKU2 SMETS2 device with a cellular communications hub. In the DCC Central/South region, the hub uses O2's network to transmit half-hourly data to Octopus. The property is in a rural location with borderline signal, and O2 progressively shut down its 2G/3G infrastructure through 2025.</p>
+    <div class="mhl"><strong>O2's 3G shutdown was a planned, publicly announced event, not an act of God.</strong> Ofgem's Operational Licence Conditions (Standard Licence Condition 25A and the Smart Metering Installation Code of Practice) require energy suppliers to proactively replace or upgrade smart metering assets before WAN services are withdrawn. Octopus took no action at this address despite the known shutdown timeline.</div>
+    <p>The WAN LED on the meter hub went intermittent from October 2025, indicating loss of signal rather than hardware failure. The MESH LED has been permanently off; there are no mesh-capable neighbours in this rural location, so there is no fallback communications path. The meter did not fail spontaneously; it was abandoned on a network that Octopus knew was closing.</p>
+    <p>Octopus was notified of the problem in writing on 8 January 2025, nine months before O2's 3G switch-off and fifteen months before the formal complaint. The agent advised monitoring for 20 days. No follow-up was made and no replacement was arranged.</p>
+    <table class="mtbl">
+      <tr><th>Date</th><th>Event</th></tr>
+      <tr><td>8 Jan 2025</td><td>First written report to Octopus of intermittent data loss</td></tr>
+      <tr><td>1 Oct 2025</td><td>O2 3G shutdown. Meter effectively dark.</td></tr>
+      <tr><td>Oct–Dec 2025</td><td>Data coverage collapses: 87% → 37% → 16%</td></tr>
+      <tr><td>Feb 2026</td><td class="bad">0% data coverage. Complete blackout.</td></tr>
+      <tr><td>1 Apr 2026</td><td>Engineer visit confirms: (a) insufficient signal, (b) meter never configured for ToU</td></tr>
+      <tr><td>16 Apr 2026</td><td>Octopus suggests checking 4G signal; cites T&Cs to justify flat billing</td></tr>
+      <tr><td>Apr 2026</td><td>Octopus proposes flat-rate back-bill. GSOP 5-day resolution window expired. Formal dispute raised.</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="mo" id="m-config">
+  <div class="mbox">
+    <button class="mcl" onclick="closeModal('m-config')">✕</button>
+    <div class="mtag">Meter Configuration Fault</div>
+    <h3>Meter Configuration Fault: never set up to record time-of-use data correctly</h3>
+    <p>The engineer who visited on 1 April 2026 confirmed not one but two separate faults. The first was the O2 signal problem. The second was more fundamental: the meter had never been configured to maintain separate registers for on-peak and off-peak consumption.</p>
+    <div class="mhl"><strong>This means the meter could not have billed correctly on Intelligent Octopus Go from the day it was installed,</strong> even when it was transmitting data. Correct IOG billing requires the meter to distinguish half-hourly consumption by time-of-use period. Without that configuration, the meter was not fit for purpose on this tariff.</div>
+    <p>Octopus's response (that their T&amp;Cs permit profile-based (flat-rate) billing when half-hourly data is unavailable) addresses only the signal failure. It does not address the prior configuration fault, nor the question of who approved this meter for IOG billing in this state, nor why two years of apparently correct IOG bills were produced from a meter that lacked the registers to support them.</p>
+    <p>Profile 1 billing, the industry default applied when half-hourly data is absent, assumes a typical annual consumption of around 2,700 kWh. This household consumes approximately 25,000 kWh per year, including EV charging and a home battery. Profile 1 is not a reasonable or proportionate fallback for an IOG customer with ten times the typical consumption.</p>
+    <p>Octopus's obligation is to supply on the contracted tariff. Where their own equipment prevents them from doing so, the cost of that failure should not be passed to the customer as a back-bill at the most expensive available rate.</p>
+  </div>
+</div>
+
+<div class="mo" id="m-corrupt">
+  <div class="mbox">
+    <button class="mcl" onclick="closeModal('m-corrupt')">✕</button>
+    <div class="mtag">Timestamp Corruption</div>
+    <h3>Why Octopus's own gap-period data cannot be used for time-of-use billing</h3>
+    <p>During the gap period, the meter did transmit some data, but with corrupted timestamps. When the meter briefly re-established a signal after days of silence, it transmitted accumulated stored readings with the reconnection timestamp, not the timestamps of the days on which the consumption actually occurred.</p>
+    <div class="mhl"><strong>11 days in the gap period show more than 50 kWh recorded, against a normal daily average of roughly 30 kWh.</strong> The worst case is 18 January 2026: 99.6 kWh recorded in a single calendar day. This is physically impossible: approximately 3.3 times the household's normal daily consumption, compressed into 24 hours because the meter had been offline for days.</div>
+    <p>These inflated, timestamp-corrupted readings account for 38.3% of all gap-period Octopus kWh. More critically, the compression shifts consumption from the actual time it occurred, largely overnight off-peak, into arbitrary daytime slots, artificially inflating the apparent on-peak proportion.</p>
+    <p>Were Octopus to use their own corrupted gap-period data for time-of-use billing rather than the flat rate, the result would still overcharge: their data shows 63.1% off-peak on corrupted days, against the GivEnergy-verified 69.6%. The GivEnergy inverter records at 5-minute resolution with its own internal clock, entirely independent of the DCC network; its timestamps were unaffected throughout.</p>
+    <table class="mtbl">
+      <tr><th>Data source</th><th>Off-peak %</th><th>Reliability</th></tr>
+      <tr><td>Octopus meter (corrupted days)</td><td class="bad">63.1%</td><td class="bad">Unreliable: clock drift</td></tr>
+      <tr><td>GivEnergy inverter (same period)</td><td class="ok">69.6%</td><td class="ok">Accurate: independent clock</td></tr>
+      <tr><td>Working period baseline (Jul 24–Sep 25)</td><td class="ok">73.3%</td><td class="ok">Verified: 15 months of data</td></tr>
+    </table>
+    <p>The GivEnergy data is the only reliable source for the gap period. Octopus's refusal to accept it as the basis for rebilling is not a technical position; it is a commercial one.</p>
+  </div>
+</div>
+
+<div class="mo" id="m-export">
+  <div class="mbox">
+    <button class="mcl" onclick="closeModal('m-export')">✕</button>
+    <div class="mtag">Separate Fault</div>
+    <h3>Export underpayment: a fault that predates the signal failure</h3>
+    <p>Separately from the import back-billing dispute, GivEnergy data shows that Octopus consistently recorded less export than the inverter exported, even during months with 100% import data coverage, when the meter was fully functional.</p>
+    <div class="mhl"><strong>August 2025:</strong> GivEnergy recorded 767.2 kWh exported. Octopus recorded 670.7 kWh, a shortfall of 96.5 kWh worth £14.48 at the export rate. This month had 100% import data coverage, so the discrepancy cannot be attributed to the signal problem.</div>
+    <p>This points to a separate fault in the export meter register or the Smart Export Guarantee data submission process. During the gap period, Octopus recorded only 28% of the export the inverter measured, consistent with the meter being dark for most of this period but worsening a pre-existing under-recording problem.</p>
+    <table class="mtbl">
+      <tr><th>Period</th><th>GivEnergy export</th><th>Octopus recorded</th><th>Underpaid</th></tr>
+      <tr><td>Jul 2024–Sep 2025 (meter working)</td><td>2,661 kWh</td><td>2,516 kWh</td><td class="bad">£62.54</td></tr>
+      <tr><td>Oct 2025–Apr 2026 (gap period)</td><td>860 kWh</td><td>241 kWh</td><td class="bad">£86.38</td></tr>
+      <tr><td class="ho">Total export underpayment</td><td></td><td></td><td class="bad">£148.92</td></tr>
+    </table>
+    <p>The export rate was 15p/kWh until 28 February 2026 and 12p/kWh from 1 March 2026. The total export underpayment of £148.92 is a separate element of the claim, independent of the import back-billing dispute.</p>
+  </div>
+</div>
+
+<!-- ═══ SCRIPT ═══ -->
+<script>
+/* ── REAL DATA FROM EVIDENCE ── */
+
+/* Gap period: Oct 2025 – Apr 2026 (Sheet 2, Evidence xlsx) */
+const GAP_LABELS  = ['Oct 25','Nov 25','Dec 25','Jan 26','Feb 26','Mar 26','Apr 26'];
+const GAP_KWH     = [1026.7, 1315.9, 1903.5, 1915.7, 1353.3, 1177.7, 844.2];
+const GAP_OP_KWH  = [815.5,  971.3,  1239.2, 1017.5, 956.9,  962.6,  742.8]; // off-peak
+const GAP_IP_KWH  = [211.2,  344.6,  664.3,  898.2,  396.4,  215.1,  101.4]; // on-peak
+const GAP_FLEX    = [270.02, 346.08, 500.62, 530.65, 374.86, 326.22, 208.52]; // Octopus back-bill
+const GAP_IOG     = [112.30, 159.28, 264.81, 314.15, 172.52, 123.19,  77.35]; // correct IOG
+const GAP_OC      = [157.72, 186.80, 235.81, 216.50, 202.34, 203.03, 131.17]; // overcharge
+
+/* Off-peak cost (off-peak kWh × 6.667p) */
+const GAP_OP_COST = GAP_OP_KWH.map(k => +(k * 0.06667).toFixed(2));
+/* On-peak cost (IOG − off-peak cost) */
+const GAP_IP_COST = GAP_IOG.map((v,i) => +(v - GAP_OP_COST[i]).toFixed(2));
+
+/* Working period winter 2024–25 (from octopus_monthly_summary.csv) */
+const WIN2425 = [102.66, 188.08, 227.62, 312.52, 204.06, 121.43, 58.02]; // correct IOG
+
+/* YoY labels: Oct–Apr */
+const YOY_LABELS = ['Oct','Nov','Dec','Jan','Feb','Mar','Apr'];
+
+/* Peak/off-peak splits */
+const SPLITS = {
+  gap:    { op: 70.3, ip: 29.7 },  // gap period (GivEnergy verified)
+  annual: { op: 73.3, ip: 26.7 }   // full working period
+};
+
+/* ── HEATMAP DATA (real half-hourly averages from octopus_full_schedule.csv) ── */
+const HMAP_ANNUAL = {"0_0":1.7672,"0_1":1.4713,"0_2":1.2763,"0_3":1.4564,"0_4":1.4275,"0_5":2.004,"0_6":1.582,"1_0":2.1552,"1_1":1.2769,"1_2":1.1631,"1_3":1.3614,"1_4":1.5272,"1_5":2.1048,"1_6":2.0127,"2_0":1.7672,"2_1":1.4713,"2_2":1.2763,"2_3":1.4564,"2_4":1.4275,"2_5":2.004,"2_6":1.582,"3_0":1.6823,"3_1":1.4406,"3_2":1.1984,"3_3":1.3866,"3_4":1.2957,"3_5":1.9384,"3_6":1.4946,"4_0":1.1882,"4_1":1.0516,"4_2":1.0055,"4_3":1.1234,"4_4":1.0592,"4_5":1.5438,"4_6":1.2053,"5_0":0.6018,"5_1":0.5622,"5_2":0.5228,"5_3":0.5843,"5_4":0.5726,"5_5":0.7856,"5_6":0.6645,"6_0":0.2085,"6_1":0.2032,"6_2":0.1773,"6_3":0.1805,"6_4":0.2012,"6_5":0.2411,"6_6":0.2209,"7_0":0.1819,"7_1":0.1784,"7_2":0.1623,"7_3":0.166,"7_4":0.1827,"7_5":0.2156,"7_6":0.2017,"8_0":0.1741,"8_1":0.1601,"8_2":0.1487,"8_3":0.1608,"8_4":0.1661,"8_5":0.2105,"8_6":0.2005,"9_0":0.1643,"9_1":0.1474,"9_2":0.1381,"9_3":0.1501,"9_4":0.1575,"9_5":0.1912,"9_6":0.1889,"10_0":0.154,"10_1":0.1368,"10_2":0.1288,"10_3":0.1394,"10_4":0.1467,"10_5":0.1789,"10_6":0.1746,"11_0":0.1455,"11_1":0.1298,"11_2":0.1225,"11_3":0.1318,"11_4":0.1392,"11_5":0.1706,"11_6":0.1655,"12_0":0.1435,"12_1":0.1267,"12_2":0.1199,"12_3":0.1296,"12_4":0.1373,"12_5":0.1689,"12_6":0.1625,"13_0":0.1436,"13_1":0.1268,"13_2":0.1204,"13_3":0.1295,"13_4":0.1387,"13_5":0.1716,"13_6":0.1644,"14_0":0.1497,"14_1":0.1341,"14_2":0.1265,"14_3":0.1363,"14_4":0.1447,"14_5":0.1768,"14_6":0.169,"15_0":0.1622,"15_1":0.1468,"15_2":0.1379,"15_3":0.1471,"15_4":0.1573,"15_5":0.1876,"15_6":0.1818,"16_0":0.1795,"16_1":0.1636,"16_2":0.156,"16_3":0.1643,"16_4":0.1761,"16_5":0.2077,"16_6":0.2003,"17_0":0.213,"17_1":0.1924,"17_2":0.3022,"17_3":0.2465,"17_4":0.2902,"17_5":0.3026,"17_6":0.4449,"18_0":0.2036,"18_1":0.1827,"18_2":0.2701,"18_3":0.2201,"18_4":0.2546,"18_5":0.2764,"18_6":0.3672,"19_0":0.2077,"19_1":0.1865,"19_2":0.2151,"19_3":0.1999,"19_4":0.2249,"19_5":0.248,"19_6":0.2887,"20_0":0.1988,"20_1":0.1795,"20_2":0.196,"20_3":0.1892,"20_4":0.2152,"20_5":0.2431,"20_6":0.2743,"21_0":0.2004,"21_1":0.1787,"21_2":0.185,"21_3":0.1817,"21_4":0.2047,"21_5":0.2313,"21_6":0.2576,"22_0":0.2278,"22_1":0.2113,"22_2":0.2079,"22_3":0.2158,"22_4":0.2367,"22_5":0.2527,"22_6":0.2728,"23_0":0.8532,"23_1":0.8076,"23_2":0.7428,"23_3":0.8317,"23_4":0.8527,"23_5":1.0677,"23_6":0.9548};
+const HMAP_WINTER = {"0_0":2.5887,"0_1":2.2047,"0_2":2.0043,"0_3":2.1724,"0_4":2.2056,"0_5":2.7882,"0_6":2.4286,"1_0":3.2819,"1_1":2.0118,"1_2":1.8613,"1_3":2.0568,"1_4":2.3965,"1_5":3.1571,"1_6":3.1381,"2_0":2.5887,"2_1":2.2047,"2_2":2.0043,"2_3":2.1724,"2_4":2.2056,"2_5":2.7882,"2_6":2.4286,"3_0":2.4791,"3_1":2.1497,"3_2":1.8778,"3_3":2.0781,"3_4":1.9866,"3_5":2.7896,"3_6":2.2291,"4_0":1.7555,"4_1":1.5505,"4_2":1.4975,"4_3":1.6718,"4_4":1.5768,"4_5":2.2596,"4_6":1.7874,"5_0":0.9272,"5_1":0.8702,"5_2":0.8052,"5_3":0.9124,"5_4":0.8874,"5_5":1.1857,"5_6":0.9914,"6_0":0.3135,"6_1":0.3078,"6_2":0.2754,"6_3":0.2762,"6_4":0.3103,"6_5":0.3419,"6_6":0.3091,"7_0":0.2786,"7_1":0.2724,"7_2":0.2531,"7_3":0.2603,"7_4":0.2777,"7_5":0.3073,"7_6":0.2878,"8_0":0.2698,"8_1":0.2505,"8_2":0.2352,"8_3":0.2539,"8_4":0.2637,"8_5":0.3006,"8_6":0.2851,"9_0":0.2587,"9_1":0.2361,"9_2":0.2218,"9_3":0.2419,"9_4":0.2515,"9_5":0.2877,"9_6":0.2737,"10_0":0.2487,"10_1":0.2247,"10_2":0.2113,"10_3":0.2286,"10_4":0.2398,"10_5":0.2718,"10_6":0.2609,"11_0":0.2406,"11_1":0.2155,"11_2":0.2034,"11_3":0.2203,"11_4":0.2297,"11_5":0.264,"11_6":0.2541,"12_0":0.2378,"12_1":0.2104,"12_2":0.1995,"12_3":0.2153,"12_4":0.2263,"12_5":0.2617,"12_6":0.248,"13_0":0.2348,"13_1":0.2094,"13_2":0.2009,"13_3":0.2161,"13_4":0.2261,"13_5":0.2651,"13_6":0.2536,"14_0":0.2432,"14_1":0.2203,"14_2":0.2105,"14_3":0.2261,"14_4":0.2378,"14_5":0.2741,"14_6":0.2617,"15_0":0.2635,"15_1":0.2417,"15_2":0.2272,"15_3":0.2418,"15_4":0.2571,"15_5":0.2917,"15_6":0.2833,"16_0":0.2925,"16_1":0.2701,"16_2":0.2602,"16_3":0.2733,"16_4":0.2928,"16_5":0.3266,"16_6":0.3094,"17_0":0.4293,"17_1":0.3751,"17_2":0.5977,"17_3":0.4729,"17_4":0.5925,"17_5":0.5749,"17_6":0.9099,"18_0":0.4151,"18_1":0.3668,"18_2":0.5407,"18_3":0.4312,"18_4":0.5236,"18_5":0.5371,"18_6":0.7614,"19_0":0.3981,"19_1":0.3638,"19_2":0.4077,"19_3":0.3953,"19_4":0.4459,"19_5":0.4957,"19_6":0.5695,"20_0":0.3749,"20_1":0.3404,"20_2":0.3649,"20_3":0.3503,"20_4":0.3983,"20_5":0.4453,"20_6":0.5151,"21_0":0.3663,"21_1":0.3278,"21_2":0.3359,"21_3":0.3285,"21_4":0.3728,"21_5":0.4027,"21_6":0.4614,"22_0":0.4175,"22_1":0.3949,"22_2":0.3827,"22_3":0.4063,"22_4":0.4478,"22_5":0.4644,"22_6":0.503,"23_0":1.3541,"23_1":1.2965,"23_2":1.1969,"23_3":1.3435,"23_4":1.3637,"23_5":1.6596,"23_6":1.5178};
+
+/* ── CHART DEFAULTS ── */
+const FF = "'Inter',-apple-system,sans-serif";
+Chart.defaults.font.family = FF;
+Chart.defaults.font.size   = 11;
+Chart.defaults.color       = '#6B6CA0';
+const grd = () => ({ color:'rgba(100,100,160,.07)', drawBorder:false });
+const tck = (extra={}) => ({ color:'#6B6CA0', font:{size:11,family:FF}, ...extra });
+const tip = (pfx='£') => ({ callbacks:{ label: ctx => ` ${pfx}${ctx.parsed.y.toFixed(2)}` }});
+
+/* ── CHART A: gap period grouped bar ── */
+new Chart(document.getElementById('chartA'),{
+  type:'bar',
+  data:{
+    labels: GAP_LABELS,
+    datasets:[
+      { label:'Flat-rate billing (worst case)', data:GAP_FLEX, backgroundColor:'#FF1F5A', borderRadius:4, borderSkipped:false },
+      { label:'Correct IOG bill', data:GAP_IOG, backgroundColor:'#3DD68C', borderRadius:4, borderSkipped:false }
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:ctx=>` £${ctx.parsed.y.toFixed(2)}` }}},
+    scales:{
+      x:{ grid:grd(), ticks:tck() },
+      y:{ grid:grd(), ticks:{ ...tck(), callback:v=>'£'+v.toFixed(0) }, beginAtZero:true }
+    }
+  }
+});
+
+/* ── CHART B: stacked correct IOG + line for flat back-bill ── */
+new Chart(document.getElementById('chartB'),{
+  type:'bar',
+  data:{
+    labels: GAP_LABELS,
+    datasets:[
+      { label:'Off-peak cost @ 6.667p', data:GAP_OP_COST, backgroundColor:'#3DD68C', stack:'c', borderRadius:0 },
+      { label:'On-peak cost @ Flexible rate', data:GAP_IP_COST, backgroundColor:'#F5A623', stack:'c', borderRadius:[4,4,0,0] },
+      { label:'Flat-rate billing (worst case)', data:GAP_FLEX, type:'line', borderColor:'#FF1F5A', backgroundColor:'transparent', borderWidth:2.5, pointRadius:4, pointBackgroundColor:'#FF1F5A', tension:.35, order:0 }
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:tip() },
+    scales:{
+      x:{ grid:grd(), ticks:tck() },
+      y:{ grid:grd(), ticks:{ ...tck(), callback:v=>'£'+v.toFixed(0) }, beginAtZero:true }
+    }
+  }
+});
+
+/* ── CHART C: cumulative ── */
+function cumsum(a){ return a.reduce((acc,v,i)=>{ acc.push(+(((acc[i-1]||0)+v).toFixed(2))); return acc; },[]); }
+new Chart(document.getElementById('chartC'),{
+  type:'line',
+  data:{
+    labels: GAP_LABELS,
+    datasets:[
+      { label:'Cumulative flat-rate billing (worst case)', data:cumsum(GAP_FLEX), borderColor:'#FF1F5A', backgroundColor:'rgba(255,31,90,.08)', fill:true, borderWidth:2.5, pointRadius:3, pointBackgroundColor:'#FF1F5A', tension:.4 },
+      { label:'Cumulative correct IOG', data:cumsum(GAP_IOG), borderColor:'#3DD68C', backgroundColor:'rgba(61,214,140,.08)', fill:true, borderWidth:2.5, pointRadius:3, pointBackgroundColor:'#3DD68C', tension:.4 }
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:ctx=>` £${ctx.parsed.y.toFixed(2)}` }}},
+    scales:{
+      x:{ grid:grd(), ticks:tck() },
+      y:{ grid:grd(), ticks:{ ...tck(), callback:v=>'£'+v.toFixed(0) }, beginAtZero:true }
+    }
+  }
+});
+
+/* ── CHART D: YoY winter ── */
+let chartD = new Chart(document.getElementById('chartD'),{
+  type:'line',
+  data:{
+    labels: YOY_LABELS,
+    datasets:[
+      { label:'2024–25 correct IOG', data:WIN2425, borderColor:'#378ADD', borderWidth:2.5, pointRadius:4, pointBackgroundColor:'#378ADD', tension:.35 },
+      { label:'2025–26 flat-rate billing risk', data:GAP_FLEX, borderColor:'#FF1F5A', borderWidth:3, pointRadius:4, pointBackgroundColor:'#FF1F5A', tension:.35 },
+      { label:'2025–26 correct IOG', data:GAP_IOG, borderColor:'#3DD68C', borderWidth:2, borderDash:[6,4], pointRadius:3, pointBackgroundColor:'#3DD68C', tension:.35 }
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:ctx=>` £${ctx.parsed.y.toFixed(2)}` }}},
+    scales:{
+      x:{ grid:grd(), ticks:{ ...tck(), autoSkip:false }},
+      y:{ grid:grd(), ticks:{ ...tck(), callback:v=>'£'+v.toFixed(0) }, min:0, max:600 }
+    }
+  }
+});
+
+function setYoY(mode, btn){
+  document.querySelectorAll('#yoy .tb').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  chartD.data.datasets[0].hidden = (mode === 'compare');
+  chartD.update();
+}
+
+/* ── CHART E: donuts ── */
+let chartE1 = new Chart(document.getElementById('chartE1'),{
+  type:'doughnut',
+  data:{
+    labels:['Flat Flexible rate applied to all kWh'],
+    datasets:[{ data:[100], backgroundColor:['#FF1F5A'], borderWidth:0, hoverOffset:4 }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false, cutout:'65%',
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:ctx=>` ${ctx.parsed}% of all kWh` }}}
+  }
+});
+
+let chartE2 = new Chart(document.getElementById('chartE2'),{
+  type:'doughnut',
+  data:{
+    labels:['Off-peak overnight (23:30–05:30)','On-peak daytime'],
+    datasets:[{ data:[SPLITS.gap.op, SPLITS.gap.ip], backgroundColor:['#3DD68C','#F5A623'], borderWidth:0, hoverOffset:4 }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false, cutout:'65%',
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:ctx=>` ${ctx.parsed.toFixed(1)}%` }}}
+  }
+});
+
+function setPeakPeriod(period, btn){
+  document.querySelectorAll('#peak .tb').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  const s = SPLITS[period];
+  chartE2.data.datasets[0].data = [s.op, s.ip];
+  chartE2.data.datasets[0].backgroundColor = ['#3DD68C','#F5A623'];
+  chartE2.update();
+}
+
+/* ── HEATMAP ── */
+const DAYS  = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const HOURS = Array.from({length:24},(_,i)=>i.toString().padStart(2,'0')+':00');
+
+function hmapColor(v, maxV){
+  const t = Math.min(v / maxV, 1);
+  if(t < 0.3){
+    const p = t/0.3;
+    return `rgb(${Math.round(56+p*(61-56))},${Math.round(145+p*(214-145))},${Math.round(221+p*(140-221))})`;
+  } else if(t < 0.65){
+    const p = (t-0.3)/0.35;
+    return `rgb(${Math.round(61+p*(245-61))},${Math.round(214+p*(166-214))},${Math.round(140+p*(35-140))})`;
+  } else {
+    const p = (t-0.65)/0.35;
+    return `rgb(${Math.round(245+p*(163-245))},${Math.round(166+p*(45-166))},${Math.round(35+p*(45-35))})`;
+  }
+}
+
+function renderHeatmap(isWinter){
+  const src = isWinter ? HMAP_WINTER : HMAP_ANNUAL;
+  const maxV = Math.max(...Object.values(src));
+  const colW = 'minmax(28px,1fr)';
+  const container = document.getElementById('hmap-container');
+  let html = `<div class="hmap" style="grid-template-columns:36px repeat(7,${colW});grid-template-rows:auto repeat(24,14px);">`;
+  html += '<div></div>';
+  DAYS.forEach(d=>{ html += `<div class="hmap-cl">${d}</div>`; });
+  for(let h=0;h<24;h++){
+    const lbl = (h%3===0) ? HOURS[h] : '';
+    html += `<div class="hmap-rl">${lbl}</div>`;
+    for(let d=0;d<7;d++){
+      const v = src[`${h}_${d}`] || 0;
+      const pct = (v/maxV*100).toFixed(0);
+      const col = hmapColor(v, maxV);
+      html += `<div class="hmap-cell" style="background:${col};" title="${DAYS[d]} ${HOURS[h]}: avg ${v.toFixed(2)} kWh/slot (${pct}% of max)"></div>`;
+    }
+  }
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function setHeatmap(mode, btn){
+  document.querySelectorAll('#heatmap .tb').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderHeatmap(mode === 'winter');
+}
+renderHeatmap(true);
+
+/* ── MODALS ── */
+function openModal(id){ document.getElementById(id).classList.add('open'); document.body.style.overflow='hidden'; }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); document.body.style.overflow=''; }
+document.querySelectorAll('.mo').forEach(mo=>{ mo.addEventListener('click',e=>{ if(e.target===mo) closeModal(mo.id); }); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySelectorAll('.mo.open').forEach(mo=>closeModal(mo.id)); });
+</script>
+</body>
+</html>
